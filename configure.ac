@@ -8,8 +8,8 @@ LT_INIT([dlopen disable-static])
 CFLAGS="-g -O0"
 
 PKG_CHECK_MODULES([MICROHTTPD], [libmicrohttpd])
-PKG_CHECK_MODULES([JANSSON], [jansson])
-PKG_CHECK_MODULES([OPENSSL], [openssl >= 1.1.0])
+PKG_CHECK_MODULES([JSON_C], [json-c])
+PKG_CHECK_MODULES([OPENSSL], [openssl >= 3.3.0])
 PKG_CHECK_MODULES([CURL], [libcurl])
 
 AX_PTHREAD([], [AC_MSG_ERROR([pthread is required])])

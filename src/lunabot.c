@@ -22,7 +22,7 @@
 #include <pthread.h>
 #include <getopt.h>
 #include <microhttpd.h>
-#include <jansson.h>
+#include <json.h>
 
 #include "lunabot.h"
 #include "liblunabot.h"
@@ -698,63 +698,147 @@ void ConsoleReadLoopStart(void) {
 }
 
 void ParseConfig(void) {
-	json_error_t error;
-	json_t *root = json_load_file("lunabot.conf.json", 0, &error);
+	struct json_object *root = json_object_from_file("lunabot.conf.json");
 	if (!root) {
-		sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: %s", error.text);
+		sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: %s",
+			json_util_get_last_err());
 		Log_fp(LOCAL, buffer);
 		return;
 	}
-	
-	json_t *opt_debug = json_object_get(root, "debug");
-	if (opt_debug)
-		globals.debug = json_is_true(opt_debug);
-	
-	json_t *opt_log_filename = json_object_get(root, "log_filename");
-	if (opt_log_filename)
-		globals.log_filename = strdup(json_string_value(opt_log_filename));
-	
-	json_t *opt_disable_logging = json_object_get(root, "disable_logging");
-	if (opt_disable_logging)
-		globals.disable_logging = json_is_true(opt_disable_logging);
-	
-	json_t *opt_nick = json_object_get(root, "nick");
-	if (opt_nick)
-		globals.nick = strdup(json_string_value(opt_nick));
-	
-	json_t *opt_channel = json_object_get(root, "channel");
-	if (opt_channel)
-		globals.channel = strdup(json_string_value(opt_channel));
-	
-	json_t *opt_only_core_labels = json_object_get(root, "only_core_labels");
-	if (opt_only_core_labels)
-		globals.only_core_labels = json_is_true(opt_only_core_labels);
 
-	json_t *opt_ignore_labels = json_object_get(root, "ignore_labels");
-	if (opt_ignore_labels)
-		globals.ignore_labels = json_is_true(opt_ignore_labels);
+	struct json_object *opt_debug = NULL;
+	if (json_object_object_get_ex(root, "debug", &opt_debug)) {
+		if (json_object_get_type(opt_debug) == json_type_boolean) {
+			globals.debug = json_object_get_boolean(opt_debug);
+		}
+		else {
+			sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: "
+				"'debug' is not of type 'boolean'.");
+			Log_fp(LOCAL, buffer);
+		}
+	}
 
-	json_t *opt_ignore_pending = json_object_get(root, "ignore_pending");
-	if (opt_ignore_pending)
-		globals.ignore_pending = json_is_true(opt_ignore_pending);
+	struct json_object *opt_log_filename = NULL;
+	if (json_object_object_get_ex(root, "log_filename", &opt_log_filename)) {
+		if (json_object_get_type(opt_log_filename) == json_type_string) {
+			globals.log_filename = strdup(json_object_get_string(opt_log_filename));
+		}
+		else {
+			sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: "
+				"'log_filename' is not of type 'string'.");
+			Log_fp(LOCAL, buffer);
+		}
+	}
 
-	json_t *opt_ignore_commits = json_object_get(root, "ignore_commits");
-	if (opt_ignore_commits)
-		globals.ignore_commits = json_is_true(opt_ignore_commits);
+	struct json_object *opt_disable_logging = NULL;
+	if (json_object_object_get_ex(root, "disable_logging", &opt_disable_logging)) {
+		if (json_object_get_type(opt_disable_logging) == json_type_boolean) {
+			globals.disable_logging = json_object_get_boolean(opt_disable_logging);
+		}
+		else {
+			sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: "
+				"'disable_logging' is not of type 'boolean'.");
+			Log_fp(LOCAL, buffer);
+		}
+	}
 
-	json_t *opt_webhook_port = json_object_get(root, "webhook_port");
-	if (opt_webhook_port)
-		globals.webhook_port = (unsigned int)json_integer_value(opt_webhook_port);
-	
-	json_t *opt_health_check_wait = json_object_get(root, "health_check_wait");
-	if (opt_health_check_wait)
-		globals.health_check_wait = (unsigned int)json_integer_value(opt_health_check_wait);
-	
-	json_t *opt_context_name = json_object_get(root, "ci_context_name");
-	if (opt_context_name)
-		globals.context_name = strdup(json_string_value(opt_context_name));
+	struct json_object *opt_nick = NULL;
+	if (json_object_object_get_ex(root, "nick", &opt_nick)) {
+		if (json_object_get_type(opt_nick) == json_type_string) {
+			globals.nick = strdup(json_object_get_string(opt_nick));
+		}
+		else {
+			sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: "
+				"'nick' is not of type 'string'.");
+			Log_fp(LOCAL, buffer);
+		}
+	}
 
-	json_decref(root);
+	struct json_object *opt_channel = NULL;
+	if (json_object_object_get_ex(root, "channel", &opt_channel)) {
+		if (json_object_get_type(opt_channel) == json_type_string) {
+			globals.channel = strdup(json_object_get_string(opt_channel));
+		}
+		else {
+			sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: "
+				"'channel' is not of type 'string'.");
+			Log_fp(LOCAL, buffer);
+		}
+	}
+
+	struct json_object *opt_only_core_labels = NULL;
+	if (json_object_object_get_ex(root, "only_core_labels", &opt_only_core_labels)) {
+		if (json_object_get_type(opt_only_core_labels) == json_type_boolean) {
+			globals.only_core_labels = json_object_get_boolean(opt_only_core_labels);
+		}
+		else {
+			sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: "
+				"'only_core_labels' is not of type 'boolean'.");
+			Log_fp(LOCAL, buffer);
+		}
+	}
+
+	struct json_object *opt_ignore_labels = NULL;
+	if (json_object_object_get_ex(root, "ignore_labels", &opt_ignore_labels)) {
+		if (json_object_get_type(opt_ignore_labels) == json_type_boolean) {
+			globals.ignore_labels = json_object_get_boolean(opt_ignore_labels);
+		}
+		else {
+			sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: "
+				"'ignore_labels' is not of type 'boolean'.");
+			Log_fp(LOCAL, buffer);
+		}
+	}
+
+	struct json_object *opt_ignore_commits = NULL;
+	if (json_object_object_get_ex(root, "ignore_commits", &opt_ignore_commits)) {
+		if (json_object_get_type(opt_ignore_commits) == json_type_boolean) {
+			globals.ignore_commits = json_object_get_boolean(opt_ignore_commits);
+		}
+		else {
+			sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: "
+				"'ignore_commits' is not of type 'boolean'.");
+			Log_fp(LOCAL, buffer);
+		}
+	}
+
+	struct json_object *opt_webhook_port = NULL;
+	if (json_object_object_get_ex(root, "webhook_port", &opt_webhook_port)) {
+		if (json_object_get_type(opt_webhook_port) == json_type_int) {
+			globals.webhook_port = json_object_get_int(opt_webhook_port);
+		}
+		else {
+			sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: "
+				"'webhook_port' is not of type 'int'.");
+			Log_fp(LOCAL, buffer);
+		}
+	}
+
+	struct json_object *opt_health_check_wait = NULL;
+	if (json_object_object_get_ex(root, "health_check_wait", &opt_health_check_wait)) {
+		if (json_object_get_type(opt_health_check_wait) == json_type_int) {
+			globals.health_check_wait = json_object_get_int(opt_health_check_wait);
+		}
+		else {
+			sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: "
+				"'health_check_wait' is not of type 'int'.");
+			Log_fp(LOCAL, buffer);
+		}
+	}
+
+	struct json_object *opt_context_name = NULL;
+	if (json_object_object_get_ex(root, "ci_context_name", &opt_context_name)) {
+		if (json_object_get_type(opt_context_name) == json_type_string) {
+			globals.context_name = strdup(json_object_get_string(opt_context_name));
+		}
+		else {
+			sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: "
+				"'context_name' is not of type 'string'.");
+			Log_fp(LOCAL, buffer);
+		}
+	}
+
+	json_object_put(root);
 }
 
 void ParseArgs(int *argc, char **argv) {

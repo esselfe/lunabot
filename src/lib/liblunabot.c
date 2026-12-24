@@ -13,7 +13,7 @@
 #include <pthread.h>
 #include <openssl/ssl.h>
 #include <microhttpd.h>
-#include <jansson.h>
+#include <json.h>
 #include <curl/curl.h>
 
 #include "lunabot.h"

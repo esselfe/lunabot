@@ -2,7 +2,7 @@
 #define LIBLUNABOT_H 1
 
 #include <microhttpd.h>
-#include <jansson.h>
+#include <json.h>
 
 #include "lunabot.h"
 
@@ -15,7 +15,7 @@ struct CurlBuffer {
 	size_t size;
 };
 
-json_t *FetchGithubApi(const char *url);
+struct json_object *FetchGithubApi(const char *url);
 char *FetchPullRequestTitle(const char *repo_full_name, int pr_number);
 int FetchPullRequestBySha(const char *repo_full_name,
 	const char *head_sha, int *out_number, char **out_title);
@@ -34,7 +34,7 @@ void ReplayJsonPayload(char *filename);
 void Log(unsigned int direction, char *text);
 
 // From src/lib/sanitize.c
-char *SanitizeMessage(json_t *root, json_t *msg);
+char *SanitizeMessage(struct json_object *root, struct json_object *msg);
 
 // From src/lib/verify-signature.c
 int VerifySignature_func(const char *payload, const char *signature);
