@@ -790,6 +790,18 @@ void ParseConfig(void) {
 		}
 	}
 
+	struct json_object *opt_ignore_pending = NULL;
+	if (json_object_object_get_ex(root, "ignore_pending", &opt_ignore_pending)) {
+		if (json_object_get_type(opt_ignore_pending) == json_type_boolean) {
+			globals.ignore_pending = json_object_get_boolean(opt_ignore_pending);
+		}
+		else {
+			sprintf(buffer, "lunabot::ParseConfig() JSON parsing error: "
+				"'ignore_pending' is not of type 'boolean'.");
+			Log_fp(LOCAL, buffer);
+		}
+	}
+
 	struct json_object *opt_ignore_commits = NULL;
 	if (json_object_object_get_ex(root, "ignore_commits", &opt_ignore_commits)) {
 		if (json_object_get_type(opt_ignore_commits) == json_type_boolean) {
